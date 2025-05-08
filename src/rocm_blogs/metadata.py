@@ -120,7 +120,7 @@ def classify_blog_tags(blog_tags, metadata_log_file_handle=None):
     }
 
     vertical_importance = {
-        "AI": 4.0,
+        "AI/ML": 4.0,
         "HPC": 4.0,
         "Data Science": 4.0,
         "Systems": 4.0,
