@@ -15,72 +15,63 @@ from rocm_blogs.constants import SUPPORTED_FORMATS
 sphinx_diagnostics = sphinx_logging.getLogger(__name__)
 
 def classify_blog_tags(blog_tags, metadata_log_file_handle=None):
-    """
-    Classify blog tags into market verticals with primary and secondary tag distinction.
-    
-    Parameters:
-    - blog_tags: String of comma-separated tags or list of tags
-    - metadata_log_file_handle: Optional file handle for logging
-    
-    Returns:
-    - Dictionary with vertical counts and classification details
-    """
+    """Classify blog tags into market verticals with primary and secondary tag distinction."""
     
     # Define primary tags (belong to only ONE vertical)
     primary_tags = {
         "AI": [
-            "LLM",                # Large Language Models are AI-specific
-            "GenAI",              # Generative AI is a core AI concept
-            "Diffusion Model",    # Image generation models are AI-specific
-            "Reinforcement Learning" # RL is a core AI technique
+            "LLM",
+            "GenAI",
+            "Diffusion Model",
+            "Reinforcement Learning"
         ],
         "HPC": [
-            "HPC",                # High Performance Computing is HPC-specific
-            "System-Tuning",      # Deep system optimization is HPC-focused
-            "OpenMP"              # Parallel programming standard for HPC
+            "HPC",
+            "System-Tuning",
+            "OpenMP",
         ],
         "Data Science": [
-            "Time Series",        # Time series analysis is data science-focused
-            "Linear Algebra",     # Mathematical foundation specific to data science
-            "Computer Vision",    # Core computer vision concept
-            "Speech",             # Speech processing
-            "Scientific Computing" # Added from approved tags
+            "Time Series",
+            "Linear Algebra", 
+            "Computer Vision",
+            "Speech",
+            "Scientific Computing"
         ],
         "Systems": [
-            "Kubernetes",         # Container orchestration is systems-specific
-            "Memory",             # Memory management
-            "Serving",            # Model serving
-            "Partner Applications" # Integration-focused systems concept
+            "Kubernetes",
+            "Memory",
+            "Serving",
+            "Partner Applications"
         ],
         "Developers": [
-            "C++",                # Programming language
-            "Compiler",           # Compiler technology
-            "JAX"                 # Added from approved tags
+            "C++",
+            "Compiler",
+            "JAX"
         ]
     }
 
     # Define secondary tags (can belong to MULTIPLE verticals)
     secondary_tags = {
         "AI": [
-            "PyTorch",            # ML framework used in AI but also other areas
-            "TensorFlow",         # ML framework used in AI but also other areas
-            "AI/ML",              # General AI/ML
-            "Multimodal",         # Used in AI but also in other contexts
-            "Recommendation Systems", # Used in AI but can be more data science focused
-            "Fine-Tuning"         # Added from approved tags
+            "PyTorch",
+            "TensorFlow",
+            "AI/ML",
+            "Multimodal",
+            "Recommendation Systems",
+            "Fine-Tuning",
         ],
         "HPC": [
-            "Performance",        # Performance is relevant to HPC but also to systems
-            "Profiling",          # Profiling is used in HPC but also systems
-            "Hardware"            # Hardware is relevant to HPC but also to systems
+            "Performance",
+            "Profiling",
+            "Hardware",
         ],
         "Data Science": [
-            "Optimization"        # Optimization is used in data science and other areas
+            "Optimization"
         ],
         "Systems": [
-            "Installation"        # Installation is systems-related but very general
+            "Installation" 
         ],
-        "Developers": []          # Empty as all originally listed tags were not in approved list
+        "Developers": []
     }
 
     # Tag weights based on importance and specificity - only including approved tags
