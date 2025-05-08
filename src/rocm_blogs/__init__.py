@@ -8,13 +8,13 @@ import importlib.resources as pkg_resources
 import os
 import pathlib
 import time
-import re
 import functools
 import traceback
 import logging
+
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-
+from jinja2 import Template
 from sphinx.application import Sphinx
 from sphinx.util import logging as sphinx_logging
 from sphinx.errors import SphinxError
@@ -1434,6 +1434,27 @@ def run_metadata_generator(sphinx_app: Sphinx) -> None:
             
             log_file_handle.close()
 
+def process_templates_for_vertical(vertical, main_grid_items, ecosystem_grid_items, 
+                                  application_grid_items, software_grid_items,
+                                  template_string):
+    """Process template for a specific vertical category using Jinja2."""
+
+    context = {
+        'vertical': vertical,
+        'PAGE_TITLE': f"{vertical} Blogs",
+        'PAGE_DESCRIPTION': f"Blogs related to {vertical} market vertical",
+        'grid_items': "\n".join(main_grid_items) if main_grid_items else "",
+        'eco_grid_items': "\n".join(ecosystem_grid_items) if ecosystem_grid_items else "",
+        'application_grid_items': "\n".join(application_grid_items) if application_grid_items else "",
+        'software_grid_items': "\n".join(software_grid_items) if software_grid_items else ""
+    }
+    
+    # Create a Jinja2 template from the template string
+    jinja_template = Template(template_string)
+    
+    # Render the template with the context
+    return jinja_template.render(**context)
+
 def update_posts_file(sphinx_app: Sphinx) -> None:
     """Generate paginated posts.md files with lazy-loaded grid items for performance."""
     phase_start_time = time.time()
@@ -1671,6 +1692,222 @@ def update_posts_file(sphinx_app: Sphinx) -> None:
                     log_file_handle.write(f"   Error: {error_detail['error']}\n\n")
             
             log_file_handle.close()
+
+def clean_html(html_content):
+    """Clean HTML content by removing orphaned grid attributes and empty sections"""
+    
+    # Remove any standalone ":margin 2" lines that might be orphaned
+    html_content = re.sub(r'\n:margin 2\n', '\n', html_content)
+    
+    # Remove any malformed or empty grid sections completely
+    # This pattern matches grid sections with no content between the tags
+    html_content = re.sub(r'::::{grid}[^\n]*\n:margin 2\n\n::::', '', html_content)
+    
+    # Fix stacked colons in grid tags (like ::::::::{grid})
+    html_content = re.sub(r':+{grid}', '::::{grid}', html_content)
+    
+    return html_content
+
+def update_vertical_pages(sphinx_app: Sphinx) -> None:
+    """Generate paginated vertical pages with improved conditional string replacement"""
+    phase_name = "Update Vertical Pages"
+
+    log_filepath, log_file_handle = create_step_log_file(phase_name)
+
+    # Import the raw HTML template
+    template_html = import_file("rocm_blogs.templates", "vertical.html")
+    css_content = import_file("rocm_blogs.static.css", "index.css")
+
+    # Create the full template with CSS
+    index_template = VERTICAL_TEMPLATE.format(
+        CSS=css_content, HTML=template_html
+    )
+
+    # Fix any malformed grid tags in the template
+    index_template = index_template.replace(
+        "{grid} 1 2 3 4\n:margin 2\n{application_grid_items}\n::::",
+        "::::{grid} 1 2 3 4\n:margin 2\n{application_grid_items}\n::::"
+    )
+
+    rocm_blogs = ROCmBlogs()
+    blogs_directory = rocm_blogs.find_blogs_directory(sphinx_app.srcdir)
+    rocm_blogs.blogs_directory = str(blogs_directory)
+        
+    if log_file_handle:
+        log_file_handle.write(f"Found blogs directory: {blogs_directory}\n")
+        
+    readme_count = rocm_blogs.find_readme_files()
+    
+    if log_file_handle:
+        log_file_handle.write(f"Found {readme_count} README files\n")
+        
+    rocm_blogs.create_blog_objects()
+    
+    if log_file_handle:
+        log_file_handle.write("Created blog objects\n")
+        
+    rocm_blogs.blogs.sort_blogs_by_date()
+    
+    if log_file_handle:
+        log_file_handle.write("Sorted blogs by date\n")
+        
+    rocm_blogs.blogs.sort_blogs_by_vertical()
+    
+    if log_file_handle:
+        log_file_handle.write("Sorted blogs by market vertical\n")
+
+    if log_file_handle:
+        log_file_handle.write(f"Vertical Blogs: {rocm_blogs.blogs.blogs_verticals}\n")
+        log_file_handle.write("Generating vertical pages\n")
+
+
+    verticals = rocm_blogs.blogs.blogs_verticals
+    for vertical in verticals:
+
+        used_blogs = []
+
+        vertical_blogs = rocm_blogs.blogs.get_blogs_by_vertical(vertical)
+        vertical_blogs.sort(key=lambda blog: getattr(blog, 'date', datetime.now()), reverse=True)
+
+        ecosystem_blogs = [blog for blog in vertical_blogs if hasattr(blog, "category") and blog.category == "Ecosystems and Partners"]
+        application_blogs = [blog for blog in vertical_blogs if hasattr(blog, "category") and blog.category == "Applications & models"]
+        software_blogs = [blog for blog in vertical_blogs if hasattr(blog, "category") and blog.category == "Software tools & optimizations"]
+
+        main_grid_items = _generate_grid_items(rocm_blogs, vertical_blogs, MAIN_GRID_BLOGS_COUNT, used_blogs, True, False)
+        ecosystem_grid_items = _generate_grid_items(rocm_blogs, ecosystem_blogs, CATEGORY_GRID_BLOGS_COUNT, used_blogs, True, False)
+        application_grid_items = _generate_grid_items(rocm_blogs, application_blogs, CATEGORY_GRID_BLOGS_COUNT, used_blogs, True, False)
+        software_grid_items = _generate_grid_items(rocm_blogs, software_blogs, CATEGORY_GRID_BLOGS_COUNT, used_blogs, True, False)
+
+        if not main_grid_items and not ecosystem_grid_items and not application_grid_items and not software_grid_items:
+            if log_file_handle:
+                log_file_handle.write(f"No grid items found for vertical: {vertical}\n")
+            continue
+
+        # Start with the basic template
+        updated_html = index_template
+        
+        # Replace the basic placeholders
+        updated_html = updated_html.replace("{page_title}", f"{vertical} Blogs")
+        updated_html = updated_html.replace("{page_description}", f"Blogs related to {vertical} market vertical")
+        updated_html = updated_html.replace("{grid_items}", "\n".join(main_grid_items) if main_grid_items else "")
+        
+        # IMPORTANT: Use find and replace instead of regex for precise HTML section removal
+        
+        # Ecosystems and partners section
+        if ecosystem_grid_items:
+            updated_html = updated_html.replace("{eco_grid_items}", "\n".join(ecosystem_grid_items))
+        else:
+            # Find the section header
+            eco_section_start = updated_html.find('<div class="container">\n    <h2>Ecosystems and partners</h2>')
+            if eco_section_start != -1:
+                # Find the grid section that follows it
+                grid_start = updated_html.find('::::{grid}', eco_section_start)
+                if grid_start != -1:
+                    # Find the end of the grid section
+                    grid_end = updated_html.find('::::', grid_start + 10) # Skip past the opening ::::{grid}
+                    if grid_end != -1:
+                        # Remove the entire section from header to end of grid
+                        next_line_end = updated_html.find('\n', grid_end) + 1
+                        updated_html = updated_html[:eco_section_start] + updated_html[next_line_end:]
+                    else:
+                        # Just remove the placeholder if we can't find the structure
+                        updated_html = updated_html.replace("{eco_grid_items}", "")
+                else:
+                    # Just remove the placeholder if we can't find the structure
+                    updated_html = updated_html.replace("{eco_grid_items}", "")
+            else:
+                # Just remove the placeholder if we can't find the structure
+                updated_html = updated_html.replace("{eco_grid_items}", "")
+        
+        # Applications & models section
+        if application_grid_items:
+            updated_html = updated_html.replace("{application_grid_items}", "\n".join(application_grid_items))
+        else:
+            # First look for proper section header
+            app_section_start = updated_html.find('<div class="container">\n    <h2>Applications & models</h2>')
+            
+            if app_section_start != -1:
+                # Find the grid section that follows it (could be normal or malformed)
+                grid_start1 = updated_html.find('::::{grid}', app_section_start)
+                grid_start2 = updated_html.find('{grid}', app_section_start)
+                
+                # Use whichever grid start we found
+                grid_start = grid_start1 if grid_start1 != -1 else grid_start2
+                
+                if grid_start != -1:
+                    # Find the end of the grid section
+                    grid_end = updated_html.find('::::', grid_start + 5) # Works for both normal and malformed
+                    if grid_end != -1:
+                        # Remove the entire section from header to end of grid
+                        next_line_end = updated_html.find('\n', grid_end) + 1
+                        updated_html = updated_html[:app_section_start] + updated_html[next_line_end:]
+                    else:
+                        # Just remove the placeholder if we can't find the structure
+                        updated_html = updated_html.replace("{application_grid_items}", "")
+                else:
+                    # Just remove the placeholder if we can't find the structure
+                    updated_html = updated_html.replace("{application_grid_items}", "")
+            else:
+                # If we didn't find the header, look for just the malformed grid tag
+                malformed_start = updated_html.find('{grid} 1 2 3 4\n:margin 2\n{application_grid_items}\n')
+                if malformed_start != -1:
+                    # Find a container div that might be before it
+                    container_start = updated_html.rfind('<div class="container">', 0, malformed_start)
+                    if container_start != -1 and (malformed_start - container_start) < 300:
+                        # Found a nearby container, remove from there
+                        grid_end = updated_html.find('::::', malformed_start)
+                        if grid_end != -1:
+                            next_line_end = updated_html.find('\n', grid_end) + 1
+                            updated_html = updated_html[:container_start] + updated_html[next_line_end:]
+                        else:
+                            # Just remove the placeholder if we can't find the structure
+                            updated_html = updated_html.replace("{application_grid_items}", "")
+                    else:
+                        # Just remove from the malformed tag
+                        grid_end = updated_html.find('::::', malformed_start)
+                        if grid_end != -1:
+                            next_line_end = updated_html.find('\n', grid_end) + 1
+                            updated_html = updated_html[:malformed_start] + updated_html[next_line_end:]
+                        else:
+                            # Just remove the placeholder if we can't find the structure
+                            updated_html = updated_html.replace("{application_grid_items}", "")
+                else:
+                    # Just remove the placeholder if we can't find any structure
+                    updated_html = updated_html.replace("{application_grid_items}", "")
+        
+        # Software tools & optimizations section
+        if software_grid_items:
+            updated_html = updated_html.replace("{software_grid_items}", "\n".join(software_grid_items))
+        else:
+            software_section_start = updated_html.find('<div class="container">\n    <h2>Software tools & optimizations</h2>')
+            if software_section_start != -1:
+                grid_start = updated_html.find('::::{grid}', software_section_start)
+                if grid_start != -1:
+                    grid_end = updated_html.find('::::', grid_start + 10)
+                    if grid_end != -1:
+                        next_line_end = updated_html.find('\n', grid_end) + 1
+                        updated_html = updated_html[:software_section_start] + updated_html[next_line_end:]
+                    else:
+                        updated_html = updated_html.replace("{software_grid_items}", "")
+                else:
+                    updated_html = updated_html.replace("{software_grid_items}", "")
+            else:
+                updated_html = updated_html.replace("{software_grid_items}", "")
+
+        # Final cleanup
+        updated_html = clean_html(updated_html)
+
+        output_filename = f"{vertical}.md"
+        output_path = Path(blogs_directory) / output_filename
+
+        with output_path.open("w", encoding="utf-8") as output_file:
+            output_file.write(updated_html)
+        
+        if log_file_handle:
+            log_file_handle.write(f"Generated vertical page for {vertical}\n")
+
+    if log_file_handle:
+        log_file_handle.close()
 
 def update_category_pages(sphinx_app: Sphinx) -> None:
     """Generate paginated category pages with lazy-loaded grid items for performance."""
@@ -1929,6 +2166,7 @@ def _register_event_handlers(sphinx_app: Sphinx) -> None:
         sphinx_app.connect("builder-inited", update_index_file)
         sphinx_app.connect("builder-inited", blog_generation)
         sphinx_app.connect("builder-inited", update_posts_file)
+        sphinx_app.connect("builder-inited", update_vertical_pages)
         sphinx_app.connect("builder-inited", update_category_pages)
         sphinx_app.connect("build-finished", log_total_build_time)
         

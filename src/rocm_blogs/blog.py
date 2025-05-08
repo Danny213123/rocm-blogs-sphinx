@@ -6,9 +6,9 @@ import io
 import json
 import os
 import pathlib
+
 from datetime import datetime
 from typing import Optional, List, Union, Dict, Any
-
 from PIL import Image
 from sphinx.util import logging as sphinx_logging
 
@@ -74,6 +74,10 @@ class Blog:
             date_str = date_str.replace(original, replacement)
             
         return date_str
+    
+    def grab_metadata(self) -> Dict[str, Any]:
+        """Return the metadata dictionary."""
+        return self.metadata
     
     def grab_og_image(self) -> str:
         return self.metadata.get("myst").get("html_meta").get("property=og:image", "https://rocm.blogs.amd.com/_images/generic.jpg")

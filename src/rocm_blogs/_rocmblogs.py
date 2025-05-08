@@ -1,13 +1,12 @@
 import os
 import re
 import threading
+
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-
 import yaml
 from sphinx.util import logging as sphinx_logging
-
 from .blog import Blog
 from .holder import BlogHolder
 
