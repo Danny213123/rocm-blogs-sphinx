@@ -3,6 +3,7 @@ Banner slider generation for ROCm Blogs.
 """
 
 import os
+
 from sphinx.util import logging as sphinx_logging
 from PIL import Image
 

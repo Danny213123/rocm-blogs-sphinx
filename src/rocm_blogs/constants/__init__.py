@@ -68,6 +68,20 @@ html_meta:
 {HTML}
 """
 
+VERTICAL_TEMPLATE = """---
+myst:
+html_meta:
+"description lang=en": "AMD ROCm™ software blogs"
+"keywords": "AMD GPU, MI300, MI250, ROCm, blog"
+"property=og:locale": "en_US"
+---
+
+<style>
+{CSS}
+</style>
+{HTML}
+"""
+
 CATEGORY_TEMPLATE = """---
 title: {title}{page_title_suffix}
 myst:
