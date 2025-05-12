@@ -59,8 +59,6 @@ html_meta:
 "property=og:locale": "en_US"
 ---
 
-# ROCm Blogs
-
 <style>
 {CSS}
 {BANNER_CSS}
