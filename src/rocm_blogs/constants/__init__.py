@@ -132,8 +132,8 @@ POST_BLOGS_PER_PAGE = 12
 # Image constants
 SUPPORTED_FORMATS = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tiff', '.tif'}
 PROBLEMATIC_IMAGES = {"2024-10-03-image_classification.jpg", "2024-10-10-seismic.jpeg"}
-CONTENT_MAX_DIMENSIONS = (1280, 720)
-BANNER_DIMENSIONS = (1280, 420)
+CONTENT_MAX_DIMENSIONS = (1200, 675)
+BANNER_DIMENSIONS = (1200, 675)
 MIN_SIZE_REDUCTION_PCT = 5.0
 
 # Image format-specific optimization settings

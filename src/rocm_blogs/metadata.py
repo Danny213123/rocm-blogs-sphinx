@@ -171,7 +171,6 @@ def classify_blog_tags(blog_tags, metadata_log_file_handle=None):
             f"Checking tag: {normalized_tag}\n"
         )
 
-        # check for invalid tags
         if normalized_tag not in tag_weights:
             metadata_log_file_handle.write(
                 f"WARNING: Tag '{normalized_tag}' not found in tag weights.\n"
@@ -233,43 +232,39 @@ def classify_blog_tags(blog_tags, metadata_log_file_handle=None):
                 metadata_log_file_handle.write(
                     f"Applied secondary tag bonus of {secondary_bonus:.2f} to {vertical}\n"
                 )
-    
-    # Select top verticals based on scores
+
     top_verticals = sorted(
         [(vertical, score) for vertical, score in vertical_scores.items() if score > 0],
         key=lambda x: x[1], 
         reverse=True
     )
     
-    # Minimum threshold for consideration
+    # Minimum threshold
     min_score_threshold = 1.0
     selected_verticals = [(vertical, score) for vertical, score in top_verticals if score >= min_score_threshold]
-    
-    # Maximum number of verticals to assign
+
     max_verticals = 3
     if len(selected_verticals) > max_verticals:
         selected_verticals = selected_verticals[:max_verticals]
     
-    # Find highest scoring vertical and those within a reasonable range
+    # Find the highest scoring vertical
     if selected_verticals:
         top_vertical, top_score = selected_verticals[0]
         
-        # Set the relative threshold - any vertical with score >= X% of the top score will be included
+        # vertical_count > (max_verticals) * min_score_threshold
         relative_threshold = 0.35
         
         # Initialize all counts to 0
         for v in vertical_counts:
             vertical_counts[v] = 0
-            
-        # Set counts for verticals that meet the threshold
+
         for vertical, score in selected_verticals:
             if score >= top_score * relative_threshold:
                 vertical_counts[vertical] = score
-                
-        # Ensure the top vertical is always included
+
+        # do not remove
         vertical_counts[top_vertical] = top_score
-        
-        # Determine the primary market vertical (highest score)
+
         market_vertical = top_vertical
         
         if metadata_log_file_handle:
@@ -296,7 +291,7 @@ def classify_blog_tags(blog_tags, metadata_log_file_handle=None):
         "primary_matches": dict(primary_matches),
         "secondary_matches": dict(secondary_matches),
         "selected_verticals": selected_verticals,
-        "market_vertical": market_vertical  # Add the primary market vertical
+        "market_vertical": market_vertical,
     }
     
     return classification_details

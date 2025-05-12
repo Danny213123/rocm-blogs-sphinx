@@ -220,7 +220,7 @@ class BlogHolder:
                     f"Raw CSV content: {raw_rows}"
                 )
                 
-                featured_titles = [row[0] for row in raw_rows if row]  # Get the first column (title)
+                featured_titles = [row[0] for row in raw_rows if row]
                 
             sphinx_diagnostics.info(
                 f"Found {len(featured_titles)} featured blog titles in {filename}"

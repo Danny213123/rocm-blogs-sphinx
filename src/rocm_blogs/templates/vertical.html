@@ -82,8 +82,7 @@
         wrapImagesWithContainer();
 
         const lazyImages = document.querySelectorAll('img[data-src]');
-        
-        // Preload images before they enter viewport
+
         const preloadObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
             if (entry.isIntersecting) {
