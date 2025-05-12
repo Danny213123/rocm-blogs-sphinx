@@ -422,7 +422,7 @@ class BlogHolder:
         logs_directory.mkdir(exist_ok=True)
 
         log_filepath = logs_directory / "blogs_vertical.log"
-        # Sort blogs into verticals
+
         with open(log_filepath, "w", encoding="utf-8") as log_file_handle:
             log_file_handle.write("Blogs sorted by vertical:\n")
             vertical_counts = {}

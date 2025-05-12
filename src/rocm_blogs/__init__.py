@@ -1791,91 +1791,65 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
         updated_html = updated_html.replace("{page_description}", f"Blogs related to {vertical} market vertical")
         updated_html = updated_html.replace("{grid_items}", "\n".join(main_grid_items) if main_grid_items else "")
         
-        # IMPORTANT: Use find and replace instead of regex for precise HTML section removal
-        
-        # Ecosystems and partners section
         if ecosystem_grid_items:
             updated_html = updated_html.replace("{eco_grid_items}", "\n".join(ecosystem_grid_items))
         else:
-            # Find the section header
             eco_section_start = updated_html.find('<div class="container">\n    <h2>Ecosystems and partners</h2>')
             if eco_section_start != -1:
-                # Find the grid section that follows it
                 grid_start = updated_html.find('::::{grid}', eco_section_start)
                 if grid_start != -1:
-                    # Find the end of the grid section
-                    grid_end = updated_html.find('::::', grid_start + 10) # Skip past the opening ::::{grid}
+                    grid_end = updated_html.find('::::', grid_start + 10)
                     if grid_end != -1:
-                        # Remove the entire section from header to end of grid
                         next_line_end = updated_html.find('\n', grid_end) + 1
                         updated_html = updated_html[:eco_section_start] + updated_html[next_line_end:]
                     else:
-                        # Just remove the placeholder if we can't find the structure
                         updated_html = updated_html.replace("{eco_grid_items}", "")
                 else:
-                    # Just remove the placeholder if we can't find the structure
                     updated_html = updated_html.replace("{eco_grid_items}", "")
             else:
-                # Just remove the placeholder if we can't find the structure
                 updated_html = updated_html.replace("{eco_grid_items}", "")
-        
-        # Applications & models section
+
         if application_grid_items:
             updated_html = updated_html.replace("{application_grid_items}", "\n".join(application_grid_items))
         else:
-            # First look for proper section header
             app_section_start = updated_html.find('<div class="container">\n    <h2>Applications & models</h2>')
             
             if app_section_start != -1:
-                # Find the grid section that follows it (could be normal or malformed)
                 grid_start1 = updated_html.find('::::{grid}', app_section_start)
                 grid_start2 = updated_html.find('{grid}', app_section_start)
-                
-                # Use whichever grid start we found
+
                 grid_start = grid_start1 if grid_start1 != -1 else grid_start2
                 
                 if grid_start != -1:
-                    # Find the end of the grid section
-                    grid_end = updated_html.find('::::', grid_start + 5) # Works for both normal and malformed
+                    grid_end = updated_html.find('::::', grid_start + 5)
                     if grid_end != -1:
-                        # Remove the entire section from header to end of grid
                         next_line_end = updated_html.find('\n', grid_end) + 1
                         updated_html = updated_html[:app_section_start] + updated_html[next_line_end:]
                     else:
-                        # Just remove the placeholder if we can't find the structure
                         updated_html = updated_html.replace("{application_grid_items}", "")
                 else:
-                    # Just remove the placeholder if we can't find the structure
                     updated_html = updated_html.replace("{application_grid_items}", "")
             else:
-                # If we didn't find the header, look for just the malformed grid tag
                 malformed_start = updated_html.find('{grid} 1 2 3 4\n:margin 2\n{application_grid_items}\n')
                 if malformed_start != -1:
-                    # Find a container div that might be before it
                     container_start = updated_html.rfind('<div class="container">', 0, malformed_start)
                     if container_start != -1 and (malformed_start - container_start) < 300:
-                        # Found a nearby container, remove from there
                         grid_end = updated_html.find('::::', malformed_start)
                         if grid_end != -1:
                             next_line_end = updated_html.find('\n', grid_end) + 1
                             updated_html = updated_html[:container_start] + updated_html[next_line_end:]
                         else:
-                            # Just remove the placeholder if we can't find the structure
                             updated_html = updated_html.replace("{application_grid_items}", "")
                     else:
-                        # Just remove from the malformed tag
                         grid_end = updated_html.find('::::', malformed_start)
                         if grid_end != -1:
                             next_line_end = updated_html.find('\n', grid_end) + 1
                             updated_html = updated_html[:malformed_start] + updated_html[next_line_end:]
                         else:
-                            # Just remove the placeholder if we can't find the structure
                             updated_html = updated_html.replace("{application_grid_items}", "")
                 else:
-                    # Just remove the placeholder if we can't find any structure
                     updated_html = updated_html.replace("{application_grid_items}", "")
-        
-        # Software tools & optimizations section
+
         if software_grid_items:
             updated_html = updated_html.replace("{software_grid_items}", "\n".join(software_grid_items))
         else:
@@ -1894,8 +1868,9 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
             else:
                 updated_html = updated_html.replace("{software_grid_items}", "")
 
-        # Final cleanup
         updated_html = clean_html(updated_html)
+
+        output_filename = vertical.replace(" ", "-").lower()
 
         output_filename = f"{vertical}.md"
         output_path = Path(blogs_directory) / output_filename
