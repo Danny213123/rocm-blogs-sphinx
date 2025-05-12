@@ -1871,8 +1871,8 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
         updated_html = clean_html(updated_html)
 
         output_filename = vertical.replace(" ", "-").lower()
-
-        output_filename = f"{vertical}.md"
+        output_filename = re.sub(r'[^a-z0-9-]', '', output_filename)
+        output_filename = f"{output_filename}.md"
         output_path = Path(blogs_directory) / output_filename
 
         with output_path.open("w", encoding="utf-8") as output_file:
