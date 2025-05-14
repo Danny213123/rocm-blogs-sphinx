@@ -1,13 +1,11 @@
 def create_updated_html(index_template, vertical, main_grid_items, ecosystem_grid_items, 
                        application_grid_items, software_grid_items):
-    
-    # Process grid items
+
     main_grid_str = "\n".join(main_grid_items)
     eco_grid_str = "\n".join(ecosystem_grid_items)
     app_grid_str = "\n".join(application_grid_items)
     software_grid_str = "\n".join(software_grid_items)
-    
-    # Create conditionally displayed sections
+
     eco_section = ""
     if eco_grid_str.strip():
         eco_section = """
@@ -61,11 +59,9 @@ def create_updated_html(index_template, vertical, main_grid_items, ecosystem_gri
     {software_grid_items}
     ::::
         """.format(software_grid_items=software_grid_str)
-    
-    # Build template with replaced sections
+
     updated_template = index_template
-    
-    # Replace the placeholder Jinja blocks with our conditionally created sections
+
     updated_template = updated_template.replace(
         """{% if not eco_grid_items %}
 {% endif %}

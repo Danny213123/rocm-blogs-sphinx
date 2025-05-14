@@ -25,6 +25,7 @@ class BlogHolder:
         self.blogs_authors: dict[str, list[Blog]] = {}
         self.blogs_featured: dict[str, list[Blog]] = {}
         self.blogs_verticals: dict[str, list[Blog]] = {}
+        self.blogs_categories_verticals: dict[(str, str), list[Blog]] = {}
         self.verticals = ['AI', 'HPC', 'Data Science', 'Systems', 'Developers']
 
     def _make_key(self, blog: Blog) -> str:
@@ -363,6 +364,24 @@ class BlogHolder:
             f"No blog found with key: {key}"
         )
         return None
+    
+    def get_vertical_category_blogs(self, category: str, vertical: str) -> list[Blog]:
+        """Get blogs by vertical and category."""
+
+        if (category, vertical) in self.blogs_categories_verticals:
+            blog_count = len(self.blogs_categories_verticals[(category, vertical)])
+            sphinx_diagnostics.debug(
+                f"Found {blog_count} blogs in vertical-category: {category}, {vertical}"
+            )
+            return self.blogs_categories_verticals[(category, vertical)]
+
+    def get_vertical_category_blog_keys(self) -> list[tuple[str, str]]:
+        """Return all keys in the vertical-category blogs."""
+        keys = list(self.blogs_categories_verticals.keys())
+        sphinx_diagnostics.debug(
+            f"Returning {len(keys)} vertical-category keys"
+        )
+        return keys
 
     def get_blogs(self) -> list[Blog]:
         """Return the list of blogs."""
@@ -405,6 +424,30 @@ class BlogHolder:
         
         sphinx_diagnostics.debug("Blogs sorted by date")
         return list(self.blogs.values())
+    
+    def sort_categories_by_vertical(self, log_file_handle) -> list[Blog]:
+        """Sort the categories by vertical."""
+
+        for category in self.blogs_categories:
+            for blog in self.blogs_categories[category]:
+                if not hasattr(blog, "metadata") or not blog.metadata:
+                    log_file_handle.write("Blog has no metadata\n")
+                    continue
+                else:
+                    blog_vertical = blog.metadata.get("myst").get("html_meta").get("vertical").split(",")
+                    for vertical in blog_vertical:
+                        if (category, vertical) not in self.blogs_categories_verticals:
+                            self.blogs_categories_verticals[(category, vertical)] = []
+                            sphinx_diagnostics.debug(
+                                f"Initialized vertical-category: {category}, {vertical}"
+                            )
+
+                        self.blogs_categories_verticals[(category, vertical)].append(blog)
+                        sphinx_diagnostics.debug(
+                            f"Blog '{blog.blog_title}' added to vertical-category '{category}', '{vertical}'"
+                        )
+        
+        return list(self.blogs_categories_verticals.values())
     
     def sort_blogs_by_vertical(self) -> list[Blog]:
         """Sort the blogs by market vertical"""

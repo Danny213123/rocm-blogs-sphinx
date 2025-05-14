@@ -182,4 +182,30 @@ BLOG_CATEGORIES = [
         "description": "AMD ROCm™ software blogs about ecosystem and partners",
         "keywords": "ecosystem, partners, integrations, collaboration",
     },
+    {
+        "name": "AI Applications",
+        "template": "applications-models.html",
+        "output_base": "ai-applications",
+        "category_key": "ai-applications",
+        "title": "AI Applications",
+        "description": "AMD ROCm™ software blogs about AI applications",
+        "keywords": "AI, applications, machine learning, deep learning",
+        "filter_criteria": {
+            "category": "Applications & models",
+            "vertical": "AI"
+        }
+    },
+    {
+        "name": "HPC Software Tools",
+        "template": "software-tools.html",
+        "output_base": "hpc-software-tools",
+        "category_key": "hpc-software-tools",
+        "title": "HPC Software Tools",
+        "description": "AMD ROCm™ software blogs about HPC software tools",
+        "keywords": "HPC, software, tools, high performance computing",
+        "filter_criteria": {
+            "category": "Software tools & optimizations",
+            "vertical": "HPC"
+        }
+    }
 ]
