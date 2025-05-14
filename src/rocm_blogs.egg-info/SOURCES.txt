@@ -10,7 +10,6 @@ src/rocm_blogs/holder.py
 src/rocm_blogs/images.py
 src/rocm_blogs/metadata.py
 src/rocm_blogs/process.py
-src/rocm_blogs/test_filter.py
 src/rocm_blogs/utils.py
 src/rocm_blogs/vertical_template.py
 src/rocm_blogs.egg-info/PKG-INFO
@@ -39,3 +38,4 @@ src/rocm_blogs/templates/posts.html
 src/rocm_blogs/templates/social-bar.html
 src/rocm_blogs/templates/software-tools.html
 src/rocm_blogs/templates/vertical.html
+src/rocm_blogs/test/test_filter.py

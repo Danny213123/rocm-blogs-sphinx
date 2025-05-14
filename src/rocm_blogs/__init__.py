@@ -1781,7 +1781,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
             for blog in sorted_blogs:
                 if hasattr(blog, "vertical") and blog.vertical:
                     if isinstance(blog.vertical, str):
-                        blog_verticals = [v.strip() for v in blog.vertical.split(",")]
+                        blog_verticals = [v.strip() for v in blog.vertical.split(",") if v.strip()]
                     else:
                         blog_verticals = blog.vertical
 
@@ -1793,7 +1793,8 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
                         html_meta = myst_data.get("html_meta", {})
                         vertical_str = html_meta.get("vertical", "")
                         
-                        if vertical_str and vertical in vertical_str.split(","):
+                        blog_verticals = [v.strip() for v in vertical_str.split(",") if v.strip()]
+                        if blog_verticals and vertical in blog_verticals:
                             vertical_blogs.append(blog)
                     except (AttributeError, KeyError) as e:
                         pass
@@ -1812,7 +1813,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
             current_datetime = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
             
             # Format vertical name for filename
-            formatted_vertical = vertical.replace(" ", "-").replace("&", "and").upper()
+            formatted_vertical = vertical.replace(" ", "-").replace("&", "and").lower()
             formatted_vertical = re.sub(r'[^a-z0-9-]', '', formatted_vertical)
             formatted_vertical = re.sub(r'-+', '-', formatted_vertical)
 
@@ -1886,7 +1887,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
             continue
 
         # Format the vertical name for links
-        formatted_vertical = vertical.replace(" ", "-").replace("&", "and").upper()
+        formatted_vertical = vertical.replace(" ", "-").replace("&", "and").lower()
         formatted_vertical = re.sub(r'[^a-z0-9-]', '', formatted_vertical)
         formatted_vertical = re.sub(r'-+', '-', formatted_vertical)
         
@@ -1978,7 +1979,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
 
         updated_html = clean_html(updated_html)
 
-        output_filename = vertical.replace(" ", "-").upper()
+        output_filename = vertical.replace(" ", "-").lower()
         output_filename = re.sub(r'[^a-z0-9-]', '', output_filename)
         output_filename = f"{output_filename}.md"
         output_path = Path(blogs_directory) / output_filename
@@ -2091,7 +2092,7 @@ def update_category_verticals(sphinx_app: Sphinx) -> None:
                 
             log_file_handle.write(f"Found {len(category_vertical_blogs)} blogs for category {category} and vertical {vertical}\n")
             
-            page_name = f"{vertical}-{category}".upper()
+            page_name = f"{vertical}-{category}".lower()
             page_name = page_name.replace("&", "and")
             page_name = page_name.replace(" ", "-")
             page_name = re.sub(r'[^a-z0-9-]', '', page_name)

@@ -434,7 +434,8 @@ class BlogHolder:
                     log_file_handle.write("Blog has no metadata\n")
                     continue
                 else:
-                    blog_vertical = blog.metadata.get("myst").get("html_meta").get("vertical").split(",")
+                    blog_vertical_str = blog.metadata.get("myst").get("html_meta").get("vertical")
+                    blog_vertical = [v.strip() for v in blog_vertical_str.split(",") if v.strip()]
                     for vertical in blog_vertical:
                         if (category, vertical) not in self.blogs_categories_verticals:
                             self.blogs_categories_verticals[(category, vertical)] = []
@@ -477,9 +478,9 @@ class BlogHolder:
                     log_file_handle.write("Blog has no metadata\n")
                     continue
                 else:
-                    blog_vertical = blog.metadata.get("myst").get("html_meta").get("vertical").split(",")
+                    blog_vertical_str = blog.metadata.get("myst").get("html_meta").get("vertical")
+                    blog_vertical = [v.strip() for v in blog_vertical_str.split(",") if v.strip()]
                     for vertical in blog_vertical:
-                        vertical = vertical.strip()
                         if vertical not in self.blogs_verticals:
                             log_file_handle.write(f"Vertical '{vertical}' not recognized\n")
                             continue
