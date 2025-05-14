@@ -1812,7 +1812,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
             current_datetime = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
             
             # Format vertical name for filename
-            formatted_vertical = vertical.replace(" ", "-").replace("&", "and").lower()
+            formatted_vertical = vertical.replace(" ", "-").replace("&", "and").upper()
             formatted_vertical = re.sub(r'[^a-z0-9-]', '', formatted_vertical)
             formatted_vertical = re.sub(r'-+', '-', formatted_vertical)
 
@@ -1886,7 +1886,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
             continue
 
         # Format the vertical name for links
-        formatted_vertical = vertical.replace(" ", "-").replace("&", "and").lower()
+        formatted_vertical = vertical.replace(" ", "-").replace("&", "and").upper()
         formatted_vertical = re.sub(r'[^a-z0-9-]', '', formatted_vertical)
         formatted_vertical = re.sub(r'-+', '-', formatted_vertical)
         
@@ -1978,7 +1978,7 @@ def update_vertical_pages(sphinx_app: Sphinx) -> None:
 
         updated_html = clean_html(updated_html)
 
-        output_filename = vertical.replace(" ", "-").lower()
+        output_filename = vertical.replace(" ", "-").upper()
         output_filename = re.sub(r'[^a-z0-9-]', '', output_filename)
         output_filename = f"{output_filename}.md"
         output_path = Path(blogs_directory) / output_filename
@@ -2091,7 +2091,7 @@ def update_category_verticals(sphinx_app: Sphinx) -> None:
                 
             log_file_handle.write(f"Found {len(category_vertical_blogs)} blogs for category {category} and vertical {vertical}\n")
             
-            page_name = f"{vertical}-{category}".lower()
+            page_name = f"{vertical}-{category}".upper()
             page_name = page_name.replace("&", "and")
             page_name = page_name.replace(" ", "-")
             page_name = re.sub(r'[^a-z0-9-]', '', page_name)
