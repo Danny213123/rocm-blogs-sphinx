@@ -417,11 +417,6 @@ def _save_optimized_image(optimized_image, optimized_image_path, backup_image_pa
                 if optimized_image.mode != "RGB":
                     optimized_image = optimized_image.convert("RGB")
                 optimized_image.save(optimized_image_path, format="PNG", **FORMAT_SETTINGS["PNG"])
-        elif file_extension == ".gif":
-            if getattr(optimized_image, "is_animated", False):
-                optimized_image.save(optimized_image_path, format="GIF", save_all=True, **FORMAT_SETTINGS["GIF"])
-            else:
-                optimized_image.save(optimized_image_path, format="GIF", **FORMAT_SETTINGS["GIF"])
         elif file_extension == ".webp":
             optimized_image.save(optimized_image_path, format="WEBP", **FORMAT_SETTINGS["WEBP"])
         else:
