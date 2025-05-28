@@ -967,7 +967,7 @@ def update_index_file(sphinx_app: Sphinx) -> None:
         updated_html = (
             index_template
             .replace("{grid_items}", "\n".join(main_grid_items))
-            .replace("{eco_grid_items}", "\n".join(ecosystem_grid_items))
+            .replace("{eco_grid_items}", "\n".join(ecosystem_grid_items) if ecosystem_grid_items else "")
             .replace("{application_grid_items}", "\n".join(application_grid_items))
             .replace("{software_grid_items}", "\n".join(software_grid_items))
             .replace("{featured_grid_items}", "\n".join(featured_grid_items))
@@ -2117,15 +2117,23 @@ def update_category_verticals(sphinx_app: Sphinx) -> None:
 
             if category.lower() == "ai" or category.lower() == "hpc":
                 title_category = title_category.upper()
-            title_category = category.replace('and', '&')
+
+            if category.lower() == "ai":
+                title_category = "AI"
+            elif category.lower() == "hpc":
+                title_category = "HPC"
+            else:
+                words_category = category.split(' ')
+                title_category = " ".join(word.capitalize() for word in words_category)
+            title_category = title_category.replace('and', '&').replace('And', '&')
 
             filter_info = {
-                "name": f"{vertical} - {category}",
-                "template": "applications-models.html",
+                "name": f"{title_vertical} - {title_category}",
+                "template": "category-vertical.html",
                 "output_base": page_name,
                 "category_key": category,
                 "title": f"{title_vertical} - {title_category}",
-                "description": f"AMD ROCm™ blogs related to {category} in the {vertical} market vertical",
+                "description": f"Explore the latest blogs about {title_category.lower()} in the {title_vertical} market vertical, including case studies, implementations, and best practices.",
                 "keywords": f"{vertical}, {category}, AMD, ROCm".replace('and', '&'),
                 "filter_criteria": {
                     "category": [category],
